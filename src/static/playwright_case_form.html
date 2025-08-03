@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delhi High Court Case Fetcher (Playwright)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+            background: #f5f5f5;
+            margin: 0; padding: 0;
+        }
+        .header {
+            background: #003366;
+            color: #fff;
+            padding: 18px 0 12px 0;
+            text-align: center;
+            font-size: 2.1rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            border-bottom: 4px solid #00509e;
+        }
+        .main-content {
+            width: 100%;
+            max-width: 1200px;
+            margin: 32px auto 0 auto;
+            background: #fff;
+            border: 1.5px solid #e0e0e0;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+            padding: 0 0 32px 0;
+        }
+        .form-section {
+            width: 100%;
+            padding: 32px 48px 0 48px;
+            box-sizing: border-box;
+        }
+        .form-title {
+            font-size: 1.25rem;
+            color: #003366;
+            font-weight: bold;
+            margin-bottom: 18px;
+        }
+        .form-row {
+            display: flex;
+            gap: 32px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+        .form-group {
+            flex: 1 1 0;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        label {
+            color: #222;
+            font-weight: 500;
+            font-size: 15px;
+            margin-bottom: 2px;
+        }
+        select, input[type="text"], input[type="number"] {
+            border: none;
+            border-bottom: 2px solid #bfc9d1;
+            border-radius: 0;
+            font-size: 16px;
+            background: #fff;
+            padding: 6px 2px 6px 0;
+            margin-bottom: 2px;
+            transition: border-color 0.2s;
+        }
+        select:focus, input:focus {
+            border-bottom: 2px solid #00509e;
+            outline: none;
+        }
+        .submit-row {
+            display: flex;
+            align-items: center;
+            margin-top: 18px;
+        }
+        .submit-btn {
+            background: #ffd600;
+            color: #222;
+            border: 2px solid #222;
+            border-radius: 6px;
+            font-size: 20px;
+            font-weight: bold;
+            padding: 8px 38px;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+            margin-right: 24px;
+            transition: background 0.2s, border 0.2s;
+        }
+        .submit-btn:hover {
+            background: #ffe066;
+            border: 2px solid #00509e;
+        }
+        .result {
+            margin: 0;
+            margin-top: 32px;
+            background: #fff;
+            border: 1.5px solid #e0e0e0;
+            border-radius: 0;
+            padding: 24px 48px;
+            font-size: 15px;
+            color: #222;
+            min-height: 60px;
+            box-shadow: none;
+            word-break: break-word;
+            width: auto;
+        }
+        @media (max-width: 900px) {
+            .form-section {
+                padding: 24px 12px 0 12px;
+            }
+            .result {
+                padding-left: 12px;
+                padding-right: 12px;
+            }
+        }
+        .error {
+            color: #c00;
+            margin: 18px 48px 0 48px;
+            text-align: left;
+            font-weight: bold;
+        }
+        table.table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+            background: #fff;
+            border: 1.5px solid #bfc9d1;
+        }
+        table.table th, table.table td {
+            padding: 8px 6px;
+            border: 1px solid #bfc9d1;
+            text-align: left;
+            font-size: 15px;
+        }
+        table.table th {
+            background: #e6e6e6;
+            color: #003366;
+            font-weight: bold;
+        }
+        table.table tr:last-child td {
+            border-bottom: 1px solid #bfc9d1;
+        }
+        .loader {
+            margin: 0 auto 12px auto;
+            display: block;
+            border: 6px solid #e6e6e6;
+            border-top: 6px solid #00509e;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 0.9s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        #progressMsg {
+            margin-top: 10px;
+            font-size: 16px;
+            color: #00509e;
+            text-align: center;
+            font-weight: bold;
+            letter-spacing: 0.2px;
+        }
+    </style>
+    <!-- Loader/progress JS moved to end of body for reliability -->
+</head>
+<body>
+    <div class="header">Delhi High Court Case Status</div>
+    <div class="navbar" style="background:#00509e;padding:0 0 0 24px;display:flex;align-items:center;height:48px;">
+        <a href="/" style="color:#fff;text-decoration:none;font-weight:500;margin-right:32px;font-size:1.1rem;transition:color 0.2s;">Home</a>
+        <a href="/contact.html" style="color:#fff;text-decoration:none;font-weight:500;margin-right:32px;font-size:1.1rem;transition:color 0.2s;">Contact & Feature Request</a>
+    </div>
+    <div class="main-content">
+        <div class="form-section">
+            <div class="form-title">Search by Case Number</div>
+            <form id="caseForm" autocomplete="off">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="caseType">Case Type:</label>
+                        <select id="caseType" name="case_type" required>
+                            <option value="">Loading case types...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="caseNumber">Case Number :</label>
+                        <input type="text" id="caseNumber" name="case_number" required placeholder="e.g. 12">
+                    </div>
+                    <div class="form-group">
+                        <label for="caseYear">Year:</label>
+                        <input type="number" id="caseYear" name="case_year" required min="1950" max="2025" placeholder="e.g. 2023">
+                    </div>
+                </div>
+                <div class="submit-row">
+                    <button type="submit" class="submit-btn">Submit</button>
+                </div>
+            </form>
+        </div>
+        <div id="result" class="result"></div>
+        <div id="error" class="error"></div>
+    </div>
+    <script>
+    // Dynamically load all case types from backend
+    document.addEventListener('DOMContentLoaded', async function() {
+        const select = document.getElementById('caseType');
+        select.innerHTML = '<option value="">Loading case types...</option>';
+        try {
+            const res = await fetch('/playwright-case-types');
+            const data = await res.json();
+            if (data.success && data.case_types) {
+                select.innerHTML = '<option value="">Select Case Type</option>';
+                data.case_types.forEach(opt => {
+                    const o = document.createElement('option');
+                    o.value = opt.value;
+                    o.textContent = opt.text;
+                    select.appendChild(o);
+                });
+            } else {
+                select.innerHTML = '<option value="">Failed to load case types</option>';
+            }
+        } catch (e) {
+            select.innerHTML = '<option value="">Failed to load case types</option>';
+        }
+    });
+    </script>
+
+    <!-- Loader/progress JS loaded after DOM -->
+    <script src="/static/search_loader.js"></script>
+    <script>
+    // Modern loader/progress for search
+    document.getElementById('caseForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        document.getElementById('error').textContent = '';
+        // Always clear and show the result div before showing loader
+        const resultDiv = document.getElementById('result');
+        resultDiv.innerHTML = '';
+        resultDiv.style.display = 'block';
+        resultDiv.style.visibility = 'visible';
+        if (typeof startMockProgress === 'function') {
+            startMockProgress();
+        } else {
+            // Fallback loader if JS not loaded
+            resultDiv.innerHTML = '<div style="text-align:center;padding:24px"><span class="loader"></span><div style="margin-top:12px;font-size:17px;color:#444;">Searching...</div></div>';
+        }
+        const case_type = document.getElementById('caseType').value;
+        const case_number = document.getElementById('caseNumber').value;
+        const case_year = document.getElementById('caseYear').value;
+        // Always show loader for at least 1.2s for user engagement
+        const minLoaderTime = 1200;
+        const startTime = Date.now();
+        try {
+            const res = await fetch('/playwright-case-search', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ case_type, case_number, case_year })
+            });
+            const data = await res.json();
+            const elapsed = Date.now() - startTime;
+            const showResult = () => {
+                if (typeof stopMockProgress === 'function') stopMockProgress();
+                if (data.success && data.html) {
+                    resultDiv.innerHTML = data.html;
+                } else if (data.success && data.html === '') {
+                    resultDiv.innerHTML = '<div style="color:#c00;">No data found for this case.</div>';
+                } else {
+                    document.getElementById('error').textContent = data.error || 'No data found.';
+                }
+            };
+            if (elapsed < minLoaderTime) {
+                setTimeout(showResult, minLoaderTime - elapsed);
+            } else {
+                showResult();
+            }
+        } catch (err) {
+            if (typeof stopMockProgress === 'function') stopMockProgress();
+            document.getElementById('error').textContent = 'Error: ' + err.message;
+        }
+    });
+    </script>
+</body>
+</html>

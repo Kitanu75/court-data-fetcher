@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact & Feature Request</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+            background: #f5f5f5;
+            margin: 0; padding: 0;
+        }
+        .header {
+            background: #003366;
+            color: #fff;
+            padding: 18px 0 12px 0;
+            text-align: center;
+            font-size: 2.1rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            border-bottom: 4px solid #00509e;
+        }
+        .navbar {
+            background: #00509e;
+            padding: 0 0 0 24px;
+            display: flex;
+            align-items: center;
+            height: 48px;
+        }
+        .navbar a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 500;
+            margin-right: 32px;
+            font-size: 1.1rem;
+            transition: color 0.2s;
+        }
+        .navbar a:hover {
+            color: #ffd600;
+        }
+        .main-content {
+            max-width: 700px;
+            margin: 32px auto 0 auto;
+            background: #fff;
+            border: 1.5px solid #e0e0e0;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+            padding: 32px 32px 32px 32px;
+        }
+        .form-title {
+            font-size: 1.25rem;
+            color: #003366;
+            font-weight: bold;
+            margin-bottom: 18px;
+        }
+        .form-group {
+            margin-bottom: 18px;
+        }
+        label {
+            color: #222;
+            font-weight: 500;
+            font-size: 15px;
+            margin-bottom: 2px;
+            display: block;
+        }
+        input, textarea {
+            width: 100%;
+            border: 1.5px solid #bfc9d1;
+            border-radius: 4px;
+            font-size: 16px;
+            background: #fff;
+            padding: 8px 6px;
+            margin-bottom: 2px;
+            transition: border-color 0.2s;
+        }
+        input:focus, textarea:focus {
+            border-color: #00509e;
+            outline: none;
+        }
+        .submit-btn {
+            background: #ffd600;
+            color: #222;
+            border: 2px solid #222;
+            border-radius: 6px;
+            font-size: 18px;
+            font-weight: bold;
+            padding: 8px 38px;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: background 0.2s, border 0.2s;
+        }
+        .submit-btn:hover {
+            background: #ffe066;
+            border: 2px solid #00509e;
+        }
+        .section-title {
+            font-size: 1.1rem;
+            color: #00509e;
+            font-weight: bold;
+            margin-top: 32px;
+            margin-bottom: 10px;
+        }
+        .request-list {
+            background: #f8f8f8;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+        }
+        .success-msg {
+            color: #008800;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">Delhi High Court Case Status</div>
+    <div class="navbar">
+        <a href="/">Home</a>
+        <a href="/contact.html">Contact & Feature Request</a>
+    </div>
+    <div class="main-content">
+        <div class="form-title">Request a New Feature or Court</div>
+        <form id="featureForm" autocomplete="off">
+            <div class="form-group">
+                <label for="name">Your Name (optional):</label>
+                <input type="text" id="name" name="name" maxlength="50">
+            </div>
+            <div class="form-group">
+                <label for="email">Your Email (optional):</label>
+                <input type="email" id="email" name="email" maxlength="80">
+            </div>
+            <div class="form-group">
+                <label for="request">What new feature or court would you like to see?</label>
+                <textarea id="request" name="request" rows="3" required maxlength="500" placeholder="Describe your idea or the court you want added..."></textarea>
+            </div>
+            <button type="submit" class="submit-btn">Submit Request</button>
+        </form>
+        <div id="successMsg" class="success-msg" style="display:none;"></div>
+        <div class="section-title">Recent Requests</div>
+        <div id="requestList"></div>
+    </div>
+    <script>
+    // Store and show requests in localStorage (for demo; backend can be added)
+    function getRequests() {
+        return JSON.parse(localStorage.getItem('featureRequests') || '[]');
+    }
+    function saveRequest(req) {
+        const arr = getRequests();
+        arr.unshift(req);
+        localStorage.setItem('featureRequests', JSON.stringify(arr.slice(0, 10)));
+    }
+    function renderRequests() {
+        const list = document.getElementById('requestList');
+        const arr = getRequests();
+        if (arr.length === 0) {
+            list.innerHTML = '<div style="color:#888;">No requests yet.</div>';
+        } else {
+            list.innerHTML = arr.map(r => `<div class='request-list'><b>${r.name||'Anonymous'}</b> <span style='color:#888;font-size:13px;'>${r.email||''}</span><br>${r.request}</div>`).join('');
+        }
+    }
+    document.getElementById('featureForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const name = document.getElementById('name').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const request = document.getElementById('request').value.trim();
+        if (!request) return;
+        saveRequest({ name, email, request });
+        document.getElementById('featureForm').reset();
+        document.getElementById('successMsg').textContent = 'Thank you! Your request has been submitted.';
+        document.getElementById('successMsg').style.display = 'block';
+        setTimeout(() => { document.getElementById('successMsg').style.display = 'none'; }, 3000);
+        renderRequests();
+    });
+    renderRequests();
+    </script>
+</body>
+</html>
